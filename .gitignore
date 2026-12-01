@@ -1,0 +1,10 @@
+runs/
+__pycache__/
+*.pyc
+.venv/
+state/
+reports/*.json
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
