@@ -1,9 +1,16 @@
-# Outcome-First Agent Loop
+# Voice Agents
 
-An always-on controller for outbound voice agents, demonstrated on demo insurance and lending clients in a
-closed-loop simulator. For every workflow it watches the calls, decides what to improve, gets the client's
-permission, applies the change, checks it worked, and records why. Nothing changes on a client's agent without
-passing governance.
+Two parts of one system, both demonstrated on demo insurance and lending clients:
+
+- **The agent loop** (most of this repo): an always-on controller for outbound voice agents, run in a
+  closed-loop simulator. For every workflow it watches the calls, decides what to improve, gets the client's
+  permission, applies the change, checks it worked, and records why. Nothing changes on a client's agent
+  without passing governance.
+- **The AI receptionist** ([below](#ai-receptionist-demo)): a single inbound voice agent that answers calls,
+  looks answers up in the business's own information, books, and hands off to a person. Rules make every
+  decision; a small local open model only words the replies.
+
+The receptionist is the agent on the call; the agent loop is the layer that improves agents like it over time.
 
 Design and results: [docs/DESIGN.md](docs/DESIGN.md) · Runbook: [docs/CONTROLLER.md](docs/CONTROLLER.md) ·
 Simulator contract: [docs/SIMULATOR.md](docs/SIMULATOR.md) · Visual overview: [outcome-loop.html](outcome-loop.html)
@@ -61,6 +68,24 @@ Runs the incidents scenario in slow motion (the controller is unchanged; a small
 with a browser dashboard: what the agent is doing right now, its five-step loop, one card per client, a
 plain-language decision diary, a short intro walkthrough, and a "See the data" view showing the scenario input,
 the hidden truth the agent has to discover, the raw call records it receives and every request it sends.
+
+## AI receptionist demo
+
+```bash
+.venv/bin/python scripts/receptionist_demo.py      # opens http://127.0.0.1:8720
+```
+
+A voice agent for a demo insurance agency, in the browser. Every caller turn goes listen → understand →
+look up → act → check and reply, and the page shows each step. Four dummy callers (a booking, a claim
+question, someone pushing for a price, an upset caller who wants a person) replay with no microphone, or
+you can talk to it yourself. Rules decide the actions (book, callback, hand to a person) and block any
+price; a small local open model ([Ollama](https://ollama.com), `ollama pull qwen2.5:3b`) handles
+anything the rules don't recognise and words the replies, with a fact check on its wording. Without
+Ollama it runs on the scripted brain alone. Voices come from [Kokoro](https://github.com/thewh1teagle/kokoro-onnx),
+an open-source speech model that runs locally (`.venv/bin/pip install kokoro-onnx`, then
+`scripts/receptionist_demo.py --get-voice` once to download ~120 MB); without it the browser's voices are used.
+Each word appears on screen as it is spoken, and as it is recognised when you use the microphone (Chrome).
+Deep links: `#play=booking&mute`, `#how`, `#how&slide=3`, `#kb`.
 
 ## Results vs doing nothing
 
